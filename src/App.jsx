@@ -13,6 +13,9 @@ import {
   Typography,
 } from '@mui/material';
 
+import SunnyIcon from '@mui/icons-material/Sunny';
+import DarkModeIcon from '@mui/icons-material/DarkMode';
+
 import { getZodiac } from './utils/zodiac';
 import { getMuchal } from './utils/muchal';
 import { calculateAge } from './utils/calculateAge';
@@ -124,7 +127,7 @@ function App() {
               };
             }}
           >
-            {mode === 'dark' ? '☀️' : '🌙'}
+            {mode === 'dark' ? <SunnyIcon /> : <DarkModeIcon />}
           </IconButton>
         </Tooltip>
 
