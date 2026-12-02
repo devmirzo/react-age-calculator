@@ -11,6 +11,7 @@ function StatCard({ value, label }) {
         p: { xs: 1.5, sm: 2 },
         textAlign: 'center',
         borderRadius: 3,
+        bgcolor: 'background.inset', // karta ichidagi kartalar
         minWidth: 0, // grid ichida uzun son kartadan chiqib ketmasin
       }}
     >
@@ -41,6 +42,7 @@ function InfoCard({ icon, image, imageAlt, title, value }) {
       sx={{
         p: { xs: 1.5, sm: 2 },
         borderRadius: 3,
+        bgcolor: 'background.inset', // karta ichidagi kartalar
         minWidth: 0,
         display: 'flex',
         flexDirection: 'column',

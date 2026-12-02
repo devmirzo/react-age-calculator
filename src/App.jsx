@@ -133,6 +133,7 @@ function App() {
             aria-label="Rejimni almashtirish"
             sx={(theme) => {
               const r = `${theme.shape.borderRadius * CARD_RADIUS}px`;
+              const dark = theme.palette.mode === 'dark';
               return {
                 position: 'absolute',
                 top: 0,
@@ -141,11 +142,18 @@ function App() {
                 height: { xs: 44, sm: 52 },
                 fontSize: { xs: 20, sm: 22 },
                 borderRadius: `0 ${r} 0 ${r}`,
-                bgcolor: 'action.hover',
+                // BMI calculator dagi tugma bilan bir xil: yorug'da shaffof qora, qorong'ida shaffof oq
+                bgcolor: dark
+                  ? 'rgba(255, 255, 255, 0.06)'
+                  : 'rgba(0, 0, 0, 0.04)',
                 borderLeft: 1,
                 borderBottom: 1,
                 borderColor: 'divider',
-                '&:hover': { bgcolor: 'action.selected' },
+                '&:hover': {
+                  bgcolor: dark
+                    ? 'rgba(255, 255, 255, 0.08)'
+                    : 'rgba(0, 0, 0, 0.06)',
+                },
               };
             }}
           >
