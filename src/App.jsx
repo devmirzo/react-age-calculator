@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import {
   Alert,
+  Box,
   Button,
   Card,
   CardContent,
@@ -20,7 +21,7 @@ import { getZodiac } from './utils/zodiac';
 import { getMuchal } from './utils/muchal';
 import { calculateAge } from './utils/calculateAge';
 
-import AgeResult from './components/AgeResult';
+import { AgeDetails, AgeSummary } from './components/AgeResult';
 import Footer from './components/Footer';
 
 import { useColorMode } from './ThemeModeProvider';
@@ -72,6 +73,7 @@ function App() {
   const [birthDate, setBirthDate] = useState(initial.date);
   const [result, setResult] = useState(initial.result);
   const [error, setError] = useState('');
+  const summaryRef = useRef(null);
 
   const { mode, toggleMode } = useColorMode();
 
@@ -94,15 +96,35 @@ function App() {
     setError('');
     setResult(next);
     saveDate(birthDate);
+
+    // Telefonda natija formaning tagida chiqadi: ko'rinadigan joyga o'tkazamiz.
+    // (md dan katta ekranda natija yonida turadi, surish kerak emas)
+    if (window.matchMedia('(max-width: 899.95px)').matches) {
+      requestAnimationFrame(() =>
+        summaryRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        }),
+      );
+    }
   }
 
   return (
     <Container
-      maxWidth="sm"
+      maxWidth="md"
       sx={{ py: { xs: 2, sm: 6 }, px: { xs: 1.5, sm: 3 } }}
     >
       <Card
-        sx={{ position: 'relative', borderRadius: CARD_RADIUS, boxShadow: 3 }}
+        sx={{
+          position: 'relative',
+          borderRadius: CARD_RADIUS,
+          boxShadow: 3,
+          // Natija chiqmaguncha karta tor (bitta ustun), natija chiqqach ikki ustunga kengayadi.
+          // md dan kichik ekranda doim bitta ustun, 600px dan oshmaydi.
+          maxWidth: { xs: 600, md: result ? 900 : 600 },
+          transition: 'max-width 0.35s ease',
+          mx: 'auto',
+        }}
       >
         {/* Kartaning o'ng yuqori burchagida turadi, burchagi kartanikiga mos */}
         <Tooltip title={mode === 'dark' ? 'Yorug‘ rejim' : 'Tungi rejim'}>
@@ -155,33 +177,62 @@ function App() {
             aniq bilib oling.
           </Typography>
 
-          <Stack
-            component="form"
-            onSubmit={handleSubmit}
-            noValidate
-            spacing={{ xs: 2, sm: 3 }}
-            sx={{ mt: 3 }}
+          {/* Telefonda: forma, yosh, jami ko'rsatkichlar ketma-ket (bitta ustun).
+              md dan katta ekranda va natija bor bo'lsa: chapda forma va yosh,
+              o'ngda jami ko'rsatkichlar, burj va muchal.
+              Hisoblash bosilmaguncha o'ng tomon umuman chizilmaydi. */}
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: 'minmax(0, 1fr)',
+                md: result ? 'repeat(2, minmax(0, 1fr))' : 'minmax(0, 1fr)',
+              },
+              gap: { xs: 3, md: 4 },
+              alignItems: 'start',
+              mt: 3,
+            }}
           >
-            <TextField
-              label="Tug'ilgan sana"
-              type="date"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              fullWidth
-              slotProps={{
-                inputLabel: { shrink: true },
-                htmlInput: { max: today },
-              }}
-            />
+            <Stack spacing={{ xs: 3, md: 4 }} sx={{ minWidth: 0 }}>
+              <Stack
+                component="form"
+                onSubmit={handleSubmit}
+                noValidate
+                spacing={{ xs: 2, sm: 3 }}
+              >
+                <TextField
+                  label="Tug'ilgan sana"
+                  type="date"
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  fullWidth
+                  slotProps={{
+                    inputLabel: { shrink: true },
+                    htmlInput: { max: today },
+                  }}
+                />
 
-            <Button type="submit" variant="contained" size="large" fullWidth>
-              Hisoblash
-            </Button>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  size="large"
+                  fullWidth
+                >
+                  Hisoblash
+                </Button>
 
-            {error && <Alert severity="error">{error}</Alert>}
-          </Stack>
+                {error && <Alert severity="error">{error}</Alert>}
+              </Stack>
 
-          {result && <AgeResult result={result} />}
+              {result && (
+                <Box ref={summaryRef} sx={{ scrollMarginTop: 16 }}>
+                  <AgeSummary result={result} />
+                </Box>
+              )}
+            </Stack>
+
+            {result && <AgeDetails result={result} />}
+          </Box>
         </CardContent>
       </Card>
       <Footer />

@@ -88,13 +88,15 @@ function InfoCard({ icon, image, imageAlt, title, value }) {
   );
 }
 
-export default function AgeResult({ result }) {
+// Chap ustun: forma tagida turadigan yosh (yil, oy, kun)
+export function AgeSummary({ result }) {
+  if (!result) return null;
+
   return (
-    <Box sx={{ mt: { xs: 3, sm: 4 } }}>
+    <Box>
       <Typography variant="h6" fontWeight={700} gutterBottom>
         Sizning yoshingiz
       </Typography>
-
       <Box
         sx={{
           display: 'grid',
@@ -106,29 +108,34 @@ export default function AgeResult({ result }) {
         <StatCard value={result.months} label="oy" />
         <StatCard value={result.days} label="kun" />
       </Box>
+    </Box>
+  );
+}
 
-      <Typography
-        variant="h6"
-        fontWeight={700}
-        sx={{ mt: { xs: 3, sm: 4 } }}
-        gutterBottom
-      >
+// O'ng ustun: jami ko'rsatkichlar, burj va muchal
+export function AgeDetails({ result }) {
+  if (!result) return null;
+
+  return (
+    <Box>
+      <Typography variant="h6" fontWeight={700} gutterBottom>
         Jami yashagan vaqtingiz
       </Typography>
 
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(3, minmax(3, 3fr))',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
           gap: { xs: 1, sm: 2 },
         }}
       >
         <StatCard value={fmt(result.totalMonths)} label="oy (jami)" />
         <StatCard value={fmt(result.totalWeeks)} label="hafta (jami)" />
         <StatCard value={fmt(result.totalDays)} label="kun (jami)" />
+        <StatCard value={fmt(result.totalHours)} label="soat (jami)" />
       </Box>
 
-      {/* Burj va muchal: hamma ekranda ikki ustun, karta ichida rasm tepada */}
+      {/* Burj va muchal: ikki ustun, karta ichida rasm tepada */}
       <Box
         sx={{
           display: 'grid',
